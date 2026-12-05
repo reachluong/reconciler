@@ -2,36 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::orderBy('category_name')->get();
+        $categories = Category::orderBy('name')->get();
         return view('categories.index', compact('categories'));
     }
 
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        $data = $request->validate([
-            'category_name'        => ['required', 'string', 'max:100', 'unique:categories,category_name'],
-            'category_description' => ['nullable', 'string'],
-        ]);
-
-        Category::create($data);
+        Category::create($request->validated());
         return back()->with('success', 'Đã thêm Category.');
     }
 
-    public function update(Request $request, Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        $data = $request->validate([
-            'category_name'        => ['required', 'string', 'max:100', 'unique:categories,category_name,' . $category->id],
-            'category_description' => ['nullable', 'string'],
-        ]);
-
-        $category->update($data);
+        $category->update($request->validated());
         return back()->with('success', 'Đã cập nhật Category.');
     }
 

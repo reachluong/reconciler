@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('merchant_directories', function (Blueprint $table) {
             $table->id();
-            $table->string('merchant_name', 100)->unique();
-            $table->string('merchant_description', 255)->nullable();
+            $table->string('name', 100)->unique();
+            $table->string('description', 255)->nullable();
             $table->string('suggested_category', 100)->nullable();
             $table->timestamps();
         });

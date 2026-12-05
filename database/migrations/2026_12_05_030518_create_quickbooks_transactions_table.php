@@ -11,18 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('bank_data', function (Blueprint $table) {
+        Schema::create('quickbooks_transactions', function (Blueprint $table) {
             $table->id();
-            $table->string('account_type', 20)->default('checking'); // Checking, Credit, etc.
+            $table->string('source', 30)->nullable(); // Bank, QuickBooks, etc.
             $table->date('txn_date')->nullable();
-            $table->text('description')->nullable(); 
+            $table->string('txn_type', 50)->nullable(); // Deposit, Payment, etc.
+            $table->text('description')->nullable();
             $table->decimal('amount', 10, 2)->nullable();
-            $table->string('category', 100)->nullable(); // Get from bank statement
-            $table->string('status', 20)->default('pending'); // pending, approved, excluded
+            $table->string('category', 100)->nullable();
             $table->timestamps();
 
             $table->index(['txn_date', 'amount']); // Index for faster queries
-            $table->index('status'); // Index for status filtering
         });
     }
 
@@ -31,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('bank_data');
+        Schema::dropIfExists('quickbooks_transactions');
     }
 };

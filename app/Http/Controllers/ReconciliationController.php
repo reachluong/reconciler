@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Services\ReconciliationService;
-use App\Models\BankData;
-use App\Models\QbData;
+use App\Enums\TransactionStatus;
+use App\Http\Requests\ImportCsvRequest;
+use App\Http\Requests\UpdateBankTransactionRequest;
+use App\Models\BankTransaction;
 use App\Models\Category;
+use App\Models\QuickbooksTransaction;
+use App\Services\ReconciliationService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ReconciliationController extends Controller
@@ -16,106 +19,95 @@ class ReconciliationController extends Controller
     public function index(Request $request)
     {
         $from = $request->query('from_date');
-        $to = $request->query('to_date');
+        $to   = $request->query('to_date');
 
-        $categories = Category::orderBy('category_name')->pluck('category_name');
-        
-        // Subquery to find ±1 day difference matches for QuickBooks data
-        $diffCondition =DB::getDriverName() === 'sqlite' 
-            ? 'ABS(julianday(q.txn_date) - julianday(bank_data.txn_date)) = 1' 
-            : 'ABS(DATEDIFF(q.txn_date, bank_data.txn_date)) = 1';
-        $pncRows = BankData::whereIn('status', ['pending', 'approved'])
-            ->select('bank_data.*')
-            ->selectSub(function ($query) use ($diffCondition) {
-                $query->from('qb_data as q')
-                    ->selectRaw('q.txn_date')
-                    ->whereColumn('q.amount', 'bank_data.amount')
+        $categories = Category::orderBy('name')->pluck('name');
+
+        $diffCondition = DB::getDriverName() === 'sqlite'
+            ? 'ABS(julianday(q.txn_date) - julianday(bank_transactions.txn_date)) = 1'
+            : 'ABS(DATEDIFF(q.txn_date, bank_transactions.txn_date)) = 1';
+
+        $pncRows = BankTransaction::actionable()
+            ->select('bank_transactions.*')
+            ->selectSub(function ($q) use ($diffCondition) {
+                $q->from('quickbooks_transactions as q')
+                    ->select('q.txn_date')
+                    ->whereColumn('q.amount', 'bank_transactions.amount')
                     ->whereRaw($diffCondition)
                     ->limit(1);
             }, 'near_match_date')
-            ->when($from, fn($query) => $query->whereDate('txn_date', '>=', $from))
-            ->when($to, fn($query) => $query->whereDate('txn_date', '<=', $to))
+            ->when($from, fn ($q) => $q->whereDate('txn_date', '>=', $from))
+            ->when($to, fn ($q) => $q->whereDate('txn_date', '<=', $to))
             ->orderByDesc('txn_date')
             ->orderBy('id')
             ->get();
-        
+
         $stats = [
-            'qb_count' => QbData::count(),
-            'excluded_count' => BankData::where('status', 'excluded')->count(),
-            'pending_count' => BankData::where('status', 'pending')->count(),
-            'approved_count' => BankData::where('status', 'approved')->count(),
+            'qb_count'       => QuickbooksTransaction::count(),
+            'excluded_count' => BankTransaction::where('status', TransactionStatus::Excluded)->count(),
+            'pending_count'  => BankTransaction::where('status', TransactionStatus::Pending)->count(),
+            'approved_count' => BankTransaction::where('status', TransactionStatus::Approved)->count(),
         ];
 
-        return view('reconciliation.index', compact('pncRows', 'stats', 'categories', 'from', 'to'));
+        return view('reconciliation.index', compact('pncRows', 'categories', 'stats', 'from', 'to'));
     }
 
-    public function import(Request $request)
+    public function import(ImportCsvRequest $request)
     {
-        $request->validate([
-            'csv_file' => ['required', 'file', 'mimes:csv,txt'],
-            'upload_target' => ['required', 'in:qb,checking,credit'],
-        ]);
-
         $count = $this->service->importCsv(
-            $request->file('csv_file'), 
-            $request->input('upload_target')
+            $request->file('csv_file'),
+            $request->validated('upload_target')
         );
 
-        return redirect()->route('dashboard')->with('success', 'Bank data imported successfully and auto-reconciled.');
+        return redirect()->route('dashboard')
+            ->with('success', "Đã import {$count} dòng và tự động đối soát trùng lặp.");
     }
 
-    public function updatePnc(Request $request, BankData $bankData)
+    public function updatePnc(UpdateBankTransactionRequest $request, BankTransaction $bankTransaction)
     {
-        $validated = $request->validate([
-            'txn_date'    => ['sometimes', 'date'],
-            'description' => ['sometimes', 'nullable', 'string'],
-            'category'    => ['sometimes', 'nullable', 'string', 'max:100'],
-            'status'      => ['sometimes', 'in:pending,approved,excluded'],
-        ]);
+        $validated = $request->validated();
+        $bankTransaction->update($validated);
 
-        $bankData->update($validated);
-
-        // Nếu sửa ngày thì tự động đối soát lại xem có khớp 100% với QB không
         if (array_key_exists('txn_date', $validated)) {
-            $this->service->reconcilePncTransactions();
-            $bankData->refresh();
+            $this->service->reconcileBankTransactions();
+            $bankTransaction->refresh();
         }
 
         return response()->json([
             'status' => 'success',
-            'record' => $bankData,
+            'record' => $bankTransaction,
         ]);
     }
 
     public function autoCategorize()
     {
-        $updated = $this->service->autoCategorizePnc();
-
-        return response()->json(['updated' => $updated]);
+        return response()->json([
+            'updated' => $this->service->autoCategorize(),
+        ]);
     }
 
     public function approveAllClean()
     {
         $diffCondition = DB::getDriverName() === 'sqlite'
-            ? 'ABS(julianday(q.txn_date) - julianday(bank_data.txn_date)) = 1'
-            : 'ABS(DATEDIFF(q.txn_date, bank_data.txn_date)) = 1';
+            ? 'ABS(julianday(q.txn_date) - julianday(bank_transactions.txn_date)) = 1'
+            : 'ABS(DATEDIFF(q.txn_date, bank_transactions.txn_date)) = 1';
 
-        $count = BankData::where('status', 'pending')
+        $count = BankTransaction::where('status', TransactionStatus::Pending)
             ->whereNotNull('category')
             ->where('category', '!=', '')
             ->whereNotExists(function ($q) use ($diffCondition) {
-                $q->from('qb_data as q')
-                    ->whereColumn('q.amount', 'bank_data.amount')
+                $q->from('quickbooks_transactions as q')
+                    ->whereColumn('q.amount', 'bank_transactions.amount')
                     ->whereRaw($diffCondition);
             })
-            ->update(['status' => 'approved']);
+            ->update(['status' => TransactionStatus::Approved]);
 
         return response()->json(['approved' => $count]);
     }
 
     public function exportQuickBooks(Request $request)
     {
-        $rows = BankData::where('status', 'approved')
+        $rows = BankTransaction::where('status', TransactionStatus::Approved)
             ->when($request->from_date, fn ($q, $d) => $q->whereDate('txn_date', '>=', $d))
             ->when($request->to_date, fn ($q, $d) => $q->whereDate('txn_date', '<=', $d))
             ->orderBy('txn_date')
@@ -144,11 +136,11 @@ class ReconciliationController extends Controller
     {
         $target = $request->validate(['target' => ['required', 'in:qb,bank,all']])['target'];
 
-        if (in_array($target, ['qb', 'all'])) {
-            QbData::truncate();
+        if (in_array($target, ['qb', 'all'], true)) {
+            QuickbooksTransaction::truncate();
         }
-        if (in_array($target, ['bank', 'all'])) {
-            BankData::truncate();
+        if (in_array($target, ['bank', 'all'], true)) {
+            BankTransaction::truncate();
         }
 
         return redirect()->route('dashboard')->with('success', 'Đã dọn sạch dữ liệu đối soát.');
