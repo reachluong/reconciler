@@ -13,7 +13,7 @@ class MerchantDirectorySeeder extends Seeder
      */
     public function run(): void
     {
-        $json = file_get_contents(database_path('seeders/data/merchant.json/merchant_directory.json'));
+        $json = file_get_contents(database_path('seeders/data/merchant_directory.json'));
         $records = json_decode($json, true)['RECORDS'] ?? json_decode($json, true);
 
         foreach ($records as $record) {

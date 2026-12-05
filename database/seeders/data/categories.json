@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "name": "Uncategorized",
+    "description": "Default category for new transactions"
+  },
+  {
+    "id": 2,
+    "name": "Advertising & Marketing",
+    "description": "Social media ads, flyers, and promotions"
+  },
+  {
+    "id": 3,
+    "name": "Bank Charges & Fees",
+    "description": "Monthly bank fees and transaction charges"
+  },
+  {
+    "id": 4,
+    "name": "Car & Truck",
+    "description": "Gas, maintenance, and vehicle expenses"
+  },
+  {
+    "id": 5,
+    "name": "Computer Expenses",
+    "description": "Hardware and software repairs"
+  },
+  {
+    "id": 6,
+    "name": "Contractors",
+    "description": "Outside help and 1099 payments"
+  },
+  {
+    "id": 7,
+    "name": "Delivery & Freight",
+    "description": "Shipping and postage costs"
+  },
+  {
+    "id": 8,
+    "name": "Employee Benefits",
+    "description": "Health insurance or other perks"
+  },
+  {
+    "id": 9,
+    "name": "Insurance",
+    "description": "General liability or business insurance"
+  },
+  {
+    "id": 10,
+    "name": "Job Supplies",
+    "description": "General supplies for business operations"
+  },
+  {
+    "id": 11,
+    "name": "Kitchen Supplies",
+    "description": "Food prep items and kitchen inventory"
+  },
+  {
+    "id": 12,
+    "name": "Legal & Professional Services",
+    "description": "Accounting, legal fees, and consultants"
+  },
+  {
+    "id": 13,
+    "name": "Meals & Entertainment",
+    "description": "Business meals and client meetings"
+  },
+  {
+    "id": 14,
+    "name": "Office Supplies & Software",
+    "description": "Paper, ink, and subscription software"
+  },
+  {
+    "id": 15,
+    "name": "Operating Account",
+    "description": "General operating funds"
+  },
+  {
+    "id": 16,
+    "name": "Other Business Expenses",
+    "description": "Misc items not fitting other categories"
+  },
+  {
+    "id": 17,
+    "name": "Payroll Account",
+    "description": "Funds set aside for payroll"
+  },
+  {
+    "id": 18,
+    "name": "Rent Payment",
+    "description": "Monthly lease for business location"
+  },
+  {
+    "id": 19,
+    "name": "Repairs & Maintenance",
+    "description": "Building and equipment repairs"
+  },
+  {
+    "id": 20,
+    "name": "Salaries & Wages",
+    "description": "Employee payroll payments"
+  },
+  {
+    "id": 21,
+    "name": "Taxes",
+    "description": "Sales tax, payroll tax, or income tax"
+  },
+  {
+    "id": 22,
+    "name": "Training & Education",
+    "description": "Courses and professional development"
+  },
+  {
+    "id": 23,
+    "name": "Travel",
+    "description": "Flights, hotels, and business trips"
+  },
+  {
+    "id": 24,
+    "name": "Uniform",
+    "description": "Branded clothing or safety gear"
+  },
+  {
+    "id": 25,
+    "name": "Utilities",
+    "description": "Electricity, water, and internet"
+  },
+  {
+    "id": 26,
+    "name": "QuickBooks Tax Holding Account",
+    "description": ""
+  }
+]
