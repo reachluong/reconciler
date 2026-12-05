@@ -206,4 +206,321 @@
                     <button
                         type="button"
                         class="btn"
-                        :class="filterMode === 'all' ? 'btn-dark' : '
+                        :class="filterMode === 'all' ? 'btn-dark' : 'btn-outline-dark'"
+                        @click="filterMode = 'all'"
+                    >
+                        Tất cả ({{ $pncRows->count() }})
+                    </button>
+                    <button
+                        type="button"
+                        class="btn"
+                        :class="filterMode === 'pending' ? 'btn-warning' : 'btn-outline-warning'"
+                        @click="filterMode = 'pending'"
+                    >
+                        Pending
+                    </button>
+                    <button
+                        type="button"
+                        class="btn"
+                        :class="filterMode === 'near' ? 'btn-warning' : 'btn-outline-secondary'"
+                        @click="filterMode = 'near'"
+                    >
+                        <i class="bi bi-exclamation-triangle-fill text-warning"></i> Lệch ±1 ngày
+                    </button>
+                    <button
+                        type="button"
+                        class="btn"
+                        :class="filterMode === 'approved' ? 'btn-success' : 'btn-outline-success'"
+                        @click="filterMode = 'approved'"
+                    >
+                        Approved
+                    </button>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        @click="runAutoCategorize()"
+                        :disabled="busy"
+                    >
+                        <i class="bi bi-magic me-1"></i> Auto-Categorize
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-outline-success btn-sm"
+                        @click="runApproveClean()"
+                        :disabled="busy"
+                    >
+                        <i class="bi bi-check-all me-1"></i> Approve All Clean
+                    </button>
+                    <form
+                        action="{{ route('export.qb') }}"
+                        method="POST"
+                        class="d-inline"
+                    >
+                        @csrf
+                        <input
+                            type="hidden"
+                            name="from_date"
+                            value="{{ $from }}"
+                        >
+                        <input
+                            type="hidden"
+                            name="to_date"
+                            value="{{ $to }}"
+                        >
+                        <button type="submit" class="btn btn-success btn-sm fw-semibold">
+                            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export QuickBooks CSV
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 95px;">Nguồn</th>
+                            <th style="width: 145px;">Ngày GD</th>
+                            <th>Mô tả (Description)</th>
+                            <th style="width: 220px;">Category</th>
+                            <th class="text-end" style="width: 120px;">Số tiền</th>
+                            <th class="text-center" style="width: 155px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($pncRows as $row)
+                            <tr
+                                x-data="{
+                                    id: {{ $row->id }},
+                                    txn_date: '{{ $row->txn_date->format('Y-m-d') }}',
+                                    description: @js($row->description),
+                                    category: @js($row->category ?? ''),
+                                    status: '{{ $row->status->value }}',
+                                    nearDate: @js($row->near_match_date),
+                                    saving: false,
+                                    async saveField(payload) {
+                                        this.saving = true;
+                                        try {
+                                            const res = await fetch(`/pnc/${this.id}`, {
+                                                method: 'PATCH',
+                                                headers: {
+                                                    'Content-Type': 'application/json',
+                                                    'Accept': 'application/json',
+                                                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                                                },
+                                                body: JSON.stringify(payload)
+                                            });
+                                            const data = await res.json();
+                                            if (data.record) {
+                                                this.status = data.record.status;
+                                                if (this.status === 'excluded') {
+                                                    this.$el.remove();
+                                                }
+                                            }
+                                        } finally {
+                                            this.saving = false;
+                                        }
+                                    },
+                                    syncWithQb() {
+                                        if (!this.nearDate) return;
+                                        this.txn_date = this.nearDate;
+                                        this.saveField({ txn_date: this.nearDate });
+                                    },
+                                    toggleApprove() {
+                                        const next = this.status === 'approved' ? 'pending' : 'approved';
+                                        this.status = next;
+                                        this.saveField({ status: next });
+                                    },
+                                    excludeRow() {
+                                        if (!confirm('Ẩn/loại bỏ giao dịch này khỏi danh sách xuất?')) return;
+                                        this.saveField({ status: 'excluded' });
+                                    },
+                                    async saveMerchantRule() {
+                                        const keyword = prompt('Nhập từ khóa nhận diện Merchant:', this.description);
+                                        if (!keyword) return;
+                                        const res = await fetch('{{ route('merchants.store') }}', {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json',
+                                                'Accept': 'application/json',
+                                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                                            },
+                                            body: JSON.stringify({
+                                                name: keyword.trim(),
+                                                suggested_category: this.category
+                                            })
+                                        });
+                                        if (res.ok) {
+                                            alert('Đã lưu vào Merchant Directory!');
+                                        } else {
+                                            const err = await res.json();
+                                            alert(err.message || 'Từ khóa này đã tồn tại trong Merchant Directory.');
+                                        }
+                                    }
+                                }"
+                                x-show="
+                                filterMode === 'all' ||
+                                (filterMode === 'pending' && status === 'pending')
+||
+                                (filterMode === 'approved' && status === 'approved') ||
+                                (filterMode === 'near' && nearDate)
+                            "
+                                :class="{
+                                    'row-near-match': nearDate && status !== 'approved',
+                                    'row-approved': status === 'approved'
+                                }"
+                            >
+                                <td>
+                                    @if ($row->account_type === \App\Enums\BankAccountType::Credit)
+                                        <span class="badge bg-info text-dark">Credit</span>
+                                    @else
+                                        <span class="badge bg-secondary">Checking</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="date"
+                                        class="form-control form-control-sm inline-input"
+                                        x-model="txn_date"
+                                        @change="saveField({ txn_date })"
+                                    >
+                                    <template x-if="nearDate">
+                                        <div class="mt-1">
+                                            <button
+                                                type="button"
+                                                class="btn btn-warning btn-sm py-0 px-1"
+                                                style="font-size: 0.72rem;"
+                                                @click="syncWithQb()"
+                                                title="Đổi ngày khớp với QuickBooks"
+                                            >
+                                                <i class="bi bi-arrow-repeat"></i> QB: <span x-text="nearDate"></span>
+                                            </button>
+                                        </div>
+                                    </template>
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="text"
+                                        class="form-control form-control-sm inline-input"
+                                        x-model="description"
+                                        @change="saveField({ description })"
+                                    >
+                                </td>
+
+                                <td>
+                                    <div class="input-group input-group-sm">
+                                        <input
+                                            type="text"
+                                            list="category-list"
+                                            class="form-control form-control-sm"
+                                            placeholder="Chọn / gõ Category..."
+                                            x-model="category"
+                                            @change="saveField({ category })"
+                                        >
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-secondary"
+                                            x-show="category"
+                                            @click="saveMerchantRule()"
+                                            title="Lưu từ khóa này vào Merchant Directory"
+                                        >
+                                            <i class="bi bi-bookmark-plus"></i>
+                                        </button>
+                                    </div>
+                                </td>
+
+                                <td class="text-end fw-semibold {{ $row->amount < 0 ? 'text-danger' : 'text-success' }}">
+                                    {{ number_format($row->amount, 2) }}
+                                </td>
+
+                                <td class="text-center">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm"
+                                        :class="status === 'approved' ? 'btn-success' : 'btn-outline-success'"
+                                        @click="toggleApprove()"
+                                    >
+                                        <i class="bi"
+                                            :class="status === 'approved' ? 'bi-check-circle-fill' : 'bi-check-lg'"
+                                        ></i>
+                                        <span x-text="status === 'approved' ? 'Approved' : 'Approve'"></span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        @click="excludeRow()"
+                                        title="Loại bỏ dòng này"
+                                    >
+                                        <i class="bi bi-eye-slash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Chưa có giao dịch PNC nào cần xử lý. Hãy import file CSV từ QuickBooks và PNC ở phía
+                                    trên.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <datalist id="category-list">
+            @foreach ($categories as $cat)
+                <option value="{{ $cat }}">
+            @endforeach
+        </datalist>
+    </div>
+@endsection
+
+@push('scripts')
+    <script>
+        function reconcileApp() {
+            return {
+                filterMode: 'all',
+                busy: false,
+                async runAutoCategorize() {
+                    this.busy = true;
+                    try {
+                        const res = await fetch('{{ route('pnc.auto-categorize') }}', {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                            }
+                        });
+                        const data = await res.json();
+                        alert(`Đã tự động gán Category cho ${data.updated} giao dịch!`);
+                        if (data.updated > 0) window.location.reload();
+                    } finally {
+                        this.busy = false;
+                    }
+                },
+                async runApproveClean() {
+                    this.busy = true;
+                    try {
+                        const res = await fetch('{{ route('pnc.approve-clean') }}', {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                            }
+                        });
+                        const data = await res.json();
+                        alert(`Đã duyệt nhanh ${data.approved} giao dịch sạch!`);
+                        if (data.approved > 0) window.location.reload();
+                    } finally {
+                        this.busy = false;
+                    }
+                }
+            }
+        }
+    </script>
+@endpush
