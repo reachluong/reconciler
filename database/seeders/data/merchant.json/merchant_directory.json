@@ -1,0 +1,212 @@
+[
+  {
+    "name": "Costco",
+    "description": "This is a supermarket.",
+    "suggested_category": "Kitchen Supplies"
+  },
+  {
+    "name": "Auntie Anne's",
+    "description": "Auntie Anne's primarily sells freshly baked, hand-rolled soft pretzels, along with complementary dips and beverages.",
+    "suggested_category": "Meals & Entertainment"
+  },
+  {
+    "name": "CAREPOINT ANESTHESIA",
+    "description": "CarePoint Anesthesia Group is a dental anesthesia practice based in Colorado, providing specialized, office-based anesthesia services primarily for dental procedures",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "P.Skool.com",
+    "description": "P.Skool.com is an online platform (a subdomain of Skool.com) that provides tools for users to create, manage, and monetize online communities and courses",
+    "suggested_category": "Training & Education"
+  },
+  {
+    "name": "SAMS BY FAVESALON",
+    "description": "SAMS BY FAVESALON is not a traditional hair or beauty salon; it is a brand name for a comprehensive Software as a Service (SaaS) platform designed specifically for managing beauty and nail salon businesses. \r\nThe name \"SAMS\" stands for Smart Appointment Management System.",
+    "suggested_category": "Office Supplies & Software"
+  },
+  {
+    "name": "Bizay",
+    "description": "Bizay operates as an online print shop and marketing services provider, offering a wide range of customizable items: ",
+    "suggested_category": "Advertising & Marketing"
+  },
+  {
+    "name": "DoorDashPass",
+    "description": "DashPass is a paid subscription membership program offered by DoorDash that provides savings and exclusive benefits on eligible orders from thousands of restaurants, grocery stores, and retail merchants. ",
+    "suggested_category": "Training & Education"
+  },
+  {
+    "name": "Wayfair",
+    "description": "Wayfair is a large American e-commerce company that specializes in selling furniture, home decor, and household goods online.",
+    "suggested_category": "Repairs & Maintenance"
+  },
+  {
+    "name": "Alipay ",
+    "description": "Alipay is a highly popular mobile payment and digital financial services platform primarily based in China and used widely across the globe, especially by Asian consumers and businesses.",
+    "suggested_category": "Job Supplies"
+  },
+  {
+    "name": "SpoiledChild",
+    "description": "SpoiledChild sells a range of beauty, hair, skin, and wellness products. Their offerings often involve a subscription (auto-refill) model, which you may have inadvertently signed up for. ",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "EPS Security",
+    "description": "EPS Security (Engineered Protection Systems, Inc.) is a full-service, family-owned security provider based in Michigan that offers custom security solutions for both residential and commercial customers.",
+    "suggested_category": "Repairs & Maintenance"
+  },
+  {
+    "name": "Texas Roadhouse",
+    "description": "Texas Roadhouse is a large, American casual dining steakhouse chain restaurant.",
+    "suggested_category": "Meals & Entertainment"
+  },
+  {
+    "name": "Spectrum",
+    "description": "Spectrum provides essential utility and media services to residential and business customers: Internet Access, Cable Television, A wide range of TV packages, Mobile Phone Service,Home Security (formerly offered).",
+    "suggested_category": "Utilities"
+  },
+  {
+    "name": "Francesca",
+    "description": "Francesca's (stylized as francesca's) is a specialty retailer that sells women's fashion apparel, jewelry, accessories, and unique gifts. They operate both physical boutique stores across the U.S. and an e-commerce website.",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "Courtyard by Marriott",
+    "description": "Courtyard by Marriott is a mid-priced, business-oriented brand of hotels and resorts operated by Marriott International.",
+    "suggested_category": "Training & Education"
+  },
+  {
+    "name": "H&M",
+    "description": "H&M is a multinational clothing retailer that sells a wide range of fashion items and accessories for men, women, and children.",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "Claire's",
+    "description": "Claire's is a global retail brand known for selling trendy accessories, jewelry, and beauty products, primarily targeting pre-teen and young adult females. Store #5295 refers to a specific physical location of the chain.\r\n",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "CHARLOTTE RUSSE",
+    "description": "a specialty retail chain focused on selling trendy and affordable fashion apparel and accessories for young women.",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "Nayax",
+    "description": "Nayax is a global financial technology company that provides cashless payment solutions (credit card/mobile tap readers) for vending machines, car washes, self-service coffee machines, and other unattended point-of-sale locations.\r\n",
+    "suggested_category": "Office Supplies & Software"
+  },
+  {
+    "name": "Priceline ",
+    "description": "Priceline acts as an intermediary website that sells or books various travel components for consumers",
+    "suggested_category": "Training & Education"
+  },
+  {
+    "name": "Lyft ",
+    "description": "Lyft provides an on-demand transportation service through a mobile app. When you book a ride, a driver uses their personal vehicle to transport you from one location to another.",
+    "suggested_category": "Travel"
+  },
+  {
+    "name": "Kate Spade",
+    "description": "Kate Spade is an American fashion house that sells luxury apparel, accessories, and home goods",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "Soar N Bounce",
+    "description": "Soar N Bounce Adventure Park is a physical indoor family entertainment center that operates several large adventure and trampoline parks across the United States. ",
+    "suggested_category": "Meals & Entertainment"
+  },
+  {
+    "name": "E.A. Graphics",
+    "description": "E.A. Graphics is a design and printing company that specializes in creating customized, branded merchandise for businesses, schools, events, and organizations.",
+    "suggested_category": "Advertising & Marketing"
+  },
+  {
+    "name": "Publix",
+    "description": "Publix is a full-service grocery retailer, meaning you can find almost everything you need for a household in one location.",
+    "suggested_category": "Kitchen Supplies"
+  },
+  {
+    "name": "Hoffman's Party Store",
+    "description": "Hoffman's Party Store, formerly known as Hoffman's Corner Store, is a well-regarded liquor and convenience store located in Portage, MI. It is known for its extensive selection of beer, wine, and spirits, as well as friendly and knowledgeable staff",
+    "suggested_category": "Meals & Entertainment"
+  },
+  {
+    "name": "Bath & Body Works",
+    "description": "Bath & Body Works, LLC. is an American retail chain specializing in personal care products and home fragrances, including popular items like 3-wick candles, lotions, and fine fragrance mists. The company is a global leader in its segment and operates numerous stores worldwide, in addition to an online storefront.",
+    "suggested_category": "Job Supplies"
+  },
+  {
+    "name": "ENHYPEN shop",
+    "description": "\"ENHYPEN shop\" generally refers to authorized retail platforms where fans can buy official merchandise, music albums, and exclusive items related to the K-pop group ENHYPEN. The official shops are managed or approved by their entertainment company, Belift Lab/HYBE.\r\n",
+    "suggested_category": "Meals & Entertainment"
+  },
+  {
+    "name": "Five Guys Enterprises",
+    "description": "Five Guys Enterprises, LLC is an American multinational fast-food chain renowned for its fresh, customizable hamburgers, hand-cut french fries cooked in peanut oil, and milkshakes. The brand is known for its focus on quality, consistency, and the practice of allowing customers to choose from a wide range of fresh toppings to customize their meals",
+    "suggested_category": "Meals & Entertainment"
+  },
+  {
+    "name": "ManyChat",
+    "description": "ManyChat is a leading chat marketing and automation platform that helps businesses drive sales and conversions through messaging apps like Instagram, WhatsApp, and Facebook Messenger. It allows users to build automated conversation flows (chatbots) using a simple, no-code visual builder.",
+    "suggested_category": "Advertising & Marketing"
+  },
+  {
+    "name": "LOFT ",
+    "description": "LOFT is a well-known American retail fashion brand for women, owned by the KnitWell Group (the same parent company as Ann Taylor).\r\n",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "Xtreme Clean",
+    "description": "Xtreme Clean Auto Wash is a 24-hour automatic car wash located on S Westnedge Ave in Portage, MI, known for its convenient location on the Meijer property. It offers both soft-cloth and touchless wash options, along with car vacuums for interior cleaning.",
+    "suggested_category": "Car & Truck"
+  },
+  {
+    "name": "CARTERS",
+    "description": "*CARTERS: This is the merchant name. Carter's is a widely known retailer specializing in clothing for babies and young children.",
+    "suggested_category": "Uniform"
+  },
+  {
+    "name": "MENSWEARHSE",
+    "description": "MENSWEARHSE: This is the abbreviation for the merchant Men's Wearhouse, a major US retailer specializing in men's formal wear, suits, and accessories.",
+    "suggested_category": "Uniform"
+  },
+  {
+    "name": "ALSAC/St. Jude",
+    "description": "ALSAC/St. Jude. ALSAC is the fundraising and awareness organization for St. Jude Children's Research Hospital.",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "QUIZLET.COM",
+    "description": "QUIZLET.COM: The merchant name. Quizlet is a platform that provides learning tools for students, including flashcards, study games, and practice tests.",
+    "suggested_category": "Training & Education"
+  },
+  {
+    "name": "Marshall Music Company",
+    "description": "Marshall Music Company, a music instrument and education retailer based in Michigan.\r\n",
+    "suggested_category": "Training & Education"
+  },
+  {
+    "name": "CarePoint Anesthesia Group",
+    "description": "CarePoint Anesthesia Group is a medical practice that specializes in providing office-based anesthesia services, primarily for dental procedures. They bring hospital-grade anesthesia care directly to the comfort and convenience of a dentist's office.",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "ANN TAYLOR",
+    "description": "ANN TAYLOR: This is the name of the merchant. Ann Taylor is a major US brand specializing in sophisticated clothing, shoes, and accessories for professional women.",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "The Walgreens",
+    "description": "The Walgreens is a pharmacy and general merchandise store.\r\n",
+    "suggested_category": "Employee Benefits"
+  },
+  {
+    "name": "Amazon",
+    "description": "",
+    "suggested_category": "Office Supplies & Software"
+  },
+  {
+    "name": "dollar Tree",
+    "description": "",
+    "suggested_category": "Job Supplies"
+  }
+]
