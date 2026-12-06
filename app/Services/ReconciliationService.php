@@ -19,71 +19,70 @@ class ReconciliationService
         fgetcsv($handle, 1000, ',');
 
         $rowCount = 0;
+        $bankRows = [];
+        $qbRows = [];
+        $now = now()->toDateTimeString();
+        $isBank = in_array($target, ['checking', 'credit'], true);
 
-        DB::transaction(function () use ($handle, $target, &$rowCount) {
-            while (($data = fgetcsv($handle, 1000, ',')) !== false) {
-                if (in_array($target, ['checking', 'credit'], true)) {
-                    if (empty(trim($data[0] ?? ''))) {
-                        continue;
-                    }
-
-                    $bankRows = [];
-                    $now = now()->toDateTimeString();
-
-                    // Create $bankRows[] with all the records to be inserted, then insert them in bulk after the loop
-                    $bankRows[] = [
-                        'account_type' => BankAccountType::from($target),
-                        'txn_date'     => Carbon::parse(trim($data[0]))->format('Y-m-d'),
-                        'description'  => trim($data[1] ?? ''),
-                        'amount'       => $this->parseAmount($data[2] ?? '0'),
-                        'status'       => TransactionStatus::Pending,
-                        'created_at'   => $now,
-                        'updated_at'   => $now,
-                    ];
-                    
-                    // Insert all records
-                    foreach (array_chunk($bankRows, 1000) as $chunk) {
-                        BankTransaction::insert($chunk);
-                    }
-                } else {
-                    if (count($data) < 6 || empty(trim($data[1] ?? ''))) {
-                        continue;
-                    }
-                    
-                    $qbRows = [];
-                    $now = now()->toDateTimeString();
-
-                    // Determine the source based on the first column of the CSV
-                    $rawSource = strtoupper(trim($data[0]));
-                    $source = match ($rawSource) {
-                        'B'     => 'Banks',
-                        'QB'    => 'Quickbooks',
-                        default => $rawSource,
-                    };
-
-                    // Create $records[] with all the records to be inserted, then insert them in bulk after the loop
-                    $qbRows[] = [
-                        'source'      => $source,
-                        'txn_date'    => Carbon::parse(trim($data[1]))->format('Y-m-d'),
-                        'txn_type'    => trim($data[2] ?? 'Expense'),
-                        'description' => trim($data[3] ?? ''),
-                        'category'    => trim($data[4] ?? 'Uncategorized'),
-                        'amount'      => $this->parseAmount($data[5] ?? '0'),
-                        'created_at'  => $now,
-                        'updated_at'  => $now,
-                    ];
-
-                    // End of the loop, insert all records in bulk
-                    foreach (array_chunk($qbRows, 1000) as $chunk) {
-                        QuickbooksTransaction::insert($chunk);
-                    }
+        while (($data = fgetcsv($handle, 1000, ',')) !== false) {
+            if ($isBank) {
+                if (empty(trim($data[0] ?? ''))) {
+                    continue;
                 }
 
-                $rowCount++;
+                // Create $bankRows[] with all the records to be inserted, then insert them in bulk after the loop
+                $bankRows[] = [
+                    'account_type' => BankAccountType::from($target),
+                    'txn_date'     => Carbon::parse(trim($data[0]))->format('Y-m-d'),
+                    'description'  => trim($data[1] ?? ''),
+                    'amount'       => $this->parseAmount($data[2] ?? '0'),
+                    'status'       => TransactionStatus::Pending,
+                    'created_at'   => $now,
+                    'updated_at'   => $now,
+                ];
+            } else {
+                if (count($data) < 6 || empty(trim($data[1] ?? ''))) {
+                    continue;
+                }
+    
+                // Determine the source based on the first column of the CSV
+                $rawSource = strtoupper(trim($data[0]));
+                $source = match ($rawSource) {
+                    'B'     => 'Banks',
+                    'QB'    => 'Quickbooks',
+                    default => $rawSource,
+                };
+
+                // Create $records[] with all the records to be inserted, then insert them in bulk after the loop
+                $qbRows[] = [
+                    'source'      => $source,
+                    'txn_date'    => Carbon::parse(trim($data[1]))->format('Y-m-d'),
+                    'txn_type'    => trim($data[2] ?? 'Expense'),
+                    'description' => trim($data[3] ?? ''),
+                    'category'    => trim($data[4] ?? 'Uncategorized'),
+                    'amount'      => $this->parseAmount($data[5] ?? '0'),
+                    'created_at'  => $now,
+                    'updated_at'  => $now,
+                ];
             }
-        });
+
+            $rowCount++;
+        }
 
         fclose($handle);
+
+        if ($isBank) {
+            foreach(array_chunk($bankRows, 100) as $chunk){
+                BankTransaction::insert($chunk);
+            }
+            $rowCount = count($bankRows);
+        }   else {
+            foreach (array_chunk($qbRows, 100) as $chunk) {
+                QuickbooksTransaction::insert($chunk);
+            }
+            $rowCount = count($qbRows);
+        }
+
         $this->reconcileBankTransactions();
 
         return $rowCount;
