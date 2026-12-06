@@ -23,7 +23,7 @@ class ReconciliationController extends Controller
 
         $categories = Category::orderBy('name')->pluck('name');
 
-        $diffCondition = DB::getDriverName() === 'sqlite'
+        $diffCondition = in_array(DB::getDriverName(), ['sqlite', 'd1'])
             ? 'ABS(julianday(q.txn_date) - julianday(bank_transactions.txn_date)) = 1'
             : 'ABS(DATEDIFF(q.txn_date, bank_transactions.txn_date)) = 1';
 
@@ -88,7 +88,7 @@ class ReconciliationController extends Controller
 
     public function approveAllClean()
     {
-        $diffCondition = DB::getDriverName() === 'sqlite'
+        $diffCondition = in_array(DB::getDriverName(), ['sqlite', 'd1'])
             ? 'ABS(julianday(q.txn_date) - julianday(bank_transactions.txn_date)) = 1'
             : 'ABS(DATEDIFF(q.txn_date, bank_transactions.txn_date)) = 1';
 
