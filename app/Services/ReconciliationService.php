@@ -70,17 +70,17 @@ class ReconciliationService
         }
 
         fclose($handle);
-
+        
         if ($isBank) {
-            foreach(array_chunk($bankRows, 100) as $chunk){
+            foreach(array_chunk($bankRows, 10) as $chunk){
                 BankTransaction::insert($chunk);
             }
             $rowCount = count($bankRows);
         }   else {
-            foreach (array_chunk($qbRows, 100) as $chunk) {
+            foreach (array_chunk($qbRows, 10) as $chunk) {
                 QuickbooksTransaction::insert($chunk);
             }
-            $rowCount = count($qbRows);
+            $rowCount = count($qbRows); 
         }
 
         $this->reconcileBankTransactions();
