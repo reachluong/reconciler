@@ -202,38 +202,75 @@
         <!-- Thanh công cụ xử lý hàng loạt & Export -->
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div class="btn-group btn-group-sm" role="group">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button
+                            type="button"
+                            class="btn"
+                            :class="filterMode === 'all' ? 'btn-dark' : 'btn-outline-dark'"
+                            @click="filterMode = 'all'"
+                        >
+                            Tất cả ({{ $pncRows->count() }})
+                        </button>
+                        <button
+                            type="button"
+                            class="btn"
+                            :class="filterMode === 'pending' ? 'btn-warning' : 'btn-outline-warning'"
+                            @click="filterMode = 'pending'"
+                        >
+                            Pending
+                        </button>
+                        <button
+                            type="button"
+                            class="btn"
+                            :class="filterMode === 'near' ? 'btn-warning' : 'btn-outline-secondary'"
+                            @click="filterMode = 'near'"
+                        >
+                            <i class="bi bi-exclamation-triangle-fill text-warning"></i> Lệch ±1 ngày
+                        </button>
+                        <button
+                            type="button"
+                            class="btn"
+                            :class="filterMode === 'approved' ? 'btn-success' : 'btn-outline-success'"
+                            @click="filterMode = 'approved'"
+                        >
+                            Approved
+                        </button>
+                    </div>
+
+                    {{-- Selectbox 1: Lọc theo Category --}}
+                    <select
+                        x-model="filterCategory"
+                        class="form-select form-select-sm"
+                        style="width: auto; min-width: 175px;"
+                    >
+                        <option value="">-- Tất cả Category --</option>
+                        <option value="__uncategorized__">(Chưa có Category)</option>
+                        @foreach ($categories as $cat)
+                            <option value="{{ $cat }}">{{ $cat }}</option>
+                        @endforeach
+                    </select>
+
+                    {{-- Selectbox 2: Lọc theo Approve / Chưa Approve --}}
+                    <select
+                        x-model="filterApproved"
+                        class="form-select form-select-sm"
+                        style="width: auto; min-width: 155px;"
+                    >
+                        <option value="">-- Trạng thái duyệt --</option>
+                        <option value="1">Đã Approve</option>
+                        <option value="0">Chưa Approve</option>
+                    </select>
+
+                    {{-- Nút xóa nhanh 2 bộ lọc --}}
                     <button
                         type="button"
-                        class="btn"
-                        :class="filterMode === 'all' ? 'btn-dark' : 'btn-outline-dark'"
-                        @click="filterMode = 'all'"
+                        class="btn btn-outline-secondary btn-sm"
+                        x-show="filterCategory !== '' || filterApproved !== ''"
+                        @click="filterCategory = ''; filterApproved = ''"
+                        title="Xóa lọc Category & Trạng thái"
                     >
-                        Tất cả ({{ $pncRows->count() }})
-                    </button>
-                    <button
-                        type="button"
-                        class="btn"
-                        :class="filterMode === 'pending' ? 'btn-warning' : 'btn-outline-warning'"
-                        @click="filterMode = 'pending'"
-                    >
-                        Pending
-                    </button>
-                    <button
-                        type="button"
-                        class="btn"
-                        :class="filterMode === 'near' ? 'btn-warning' : 'btn-outline-secondary'"
-                        @click="filterMode = 'near'"
-                    >
-                        <i class="bi bi-exclamation-triangle-fill text-warning"></i> Lệch ±1 ngày
-                    </button>
-                    <button
-                        type="button"
-                        class="btn"
-                        :class="filterMode === 'approved' ? 'btn-success' : 'btn-outline-success'"
-                        @click="filterMode = 'approved'"
-                    >
-                        Approved
+                        <i class="bi bi-x-lg"></i>
                     </button>
                 </div>
 
@@ -257,7 +294,7 @@
                     <form
                         action="{{ route('export.qb') }}"
                         method="POST"
-                        class="d-inline"
+                        class="d-inline-flex align-items-center gap-2"
                     >
                         @csrf
                         <input
@@ -270,6 +307,18 @@
                             name="to_date"
                             value="{{ $to }}"
                         >
+                        <div class="form-check form-check-inline mb-0">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="only_unapproved"
+                                value="1"
+                                id="onlyUnapprovedCheck"
+                            >
+                            <label class="form-check-label small" for="onlyUnapprovedCheck">
+                                Chỉ xuất chưa Approve
+                            </label>
+                        </div>
                         <button type="submit" class="btn btn-success btn-sm fw-semibold">
                             <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export QuickBooks CSV
                         </button>
@@ -361,12 +410,22 @@
                                     }
                                 }"
                                 x-show="
-                                filterMode === 'all' ||
-                                (filterMode === 'pending' && status === 'pending')
-||
-                                (filterMode === 'approved' && status === 'approved') ||
-                                (filterMode === 'near' && nearDate)
-                            "
+                                    (filterMode === 'all' ||
+                                        (filterMode === 'pending' && status === 'pending') ||
+                                        (filterMode === 'approved' && status === 'approved') ||
+                                        (filterMode === 'near' && nearDate))
+&&
+                                    (
+                                        filterCategory === '' ||
+                                        (filterCategory === '__uncategorized__' && category.trim() === '') ||
+                                        category === filterCategory
+                                    ) &&
+                                    (
+                                        filterApproved === '' ||
+                                        (filterApproved === '1' && status === 'approved') ||
+                                        (filterApproved === '0' && status !== 'approved')
+                                    )
+                                "
                                 :class="{
                                     'row-near-match': nearDate && status !== 'approved',
                                     'row-approved': status === 'approved'
@@ -485,6 +544,8 @@
         function reconcileApp() {
             return {
                 filterMode: 'all',
+                filterCategory: '',
+                filterApproved: '',
                 busy: false,
                 async runAutoCategorize() {
                     this.busy = true;

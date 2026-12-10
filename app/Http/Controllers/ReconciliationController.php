@@ -107,13 +107,17 @@ class ReconciliationController extends Controller
 
     public function exportQuickBooks(Request $request)
     {
-        $rows = BankTransaction::where('status', TransactionStatus::Approved)
+        $onlyUnapproved = $request->boolean('only_unapproved');
+
+        $rows = BankTransaction::query()
+            ->where('status', $onlyUnapproved ? TransactionStatus::Pending : TransactionStatus::Approved)
             ->when($request->from_date, fn ($q, $d) => $q->whereDate('txn_date', '>=', $d))
             ->when($request->to_date, fn ($q, $d) => $q->whereDate('txn_date', '<=', $d))
             ->orderBy('txn_date')
             ->get(['txn_date', 'description', 'category', 'amount']);
 
-        $filename = 'QB_Import_' . now()->format('Ymd_His') . '.csv';
+        $prefix   = $onlyUnapproved ? 'QB_Import_Unapproved_' : 'QB_Import_';
+        $filename = $prefix . now()->format('Ymd_His') . '.csv';
 
         return response()->streamDownload(function () use ($rows) {
             $handle = fopen('php://output', 'w');
